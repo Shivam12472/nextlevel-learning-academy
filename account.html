@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b2450">
-<title>Sign In | Next Level Learning Academy</title>
+<title>Sign In | Next Level Education</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
@@ -69,7 +69,7 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
 <div id="dashboard" class="hidden text-center py-5"><div class="mx-auto w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 grid place-items-center text-3xl">✓</div><h2 class="text-2xl font-black mt-4">Welcome, <span id="studentName">Learner</span></h2><p class="text-slate-500 text-sm mt-2">Your account is verified. Opening your dashboard…</p><a href="/student.html" class="inline-block mt-5 rounded-xl bg-sky-700 text-white px-6 py-3 font-bold">Open dashboard</a><button id="logout" class="block w-full mt-3 border rounded-xl p-3 font-bold text-slate-600">Sign out</button></div>
 </section>
 </div>
-<footer class="text-center text-xs text-white/55 py-7">© 2026 Next Level Learning Academy · Learn. Practice. Grow.</footer>
+<footer class="text-center text-xs text-white/55 py-7">© 2026 Next Level Education · Learn. Practice. Grow.</footer>
 </main>
 <script>
 const configured=window.NLLA_SUPABASE_URL?.startsWith('https://')&&window.NLLA_SUPABASE_ANON_KEY&&!window.NLLA_SUPABASE_ANON_KEY.includes('YOUR_');
@@ -87,7 +87,28 @@ const email=$('email').value.trim(),password=$('password').value,fullName=$('ful
 if(mode==='signup'&&fullName.length<2){msg('Please enter your full name.',true);return}
 if(mode==='signup'&&password.length<8){msg('For a new account, password must be at least 8 characters.',true);$('password').focus();return}
 $('submitBtn').disabled=true;try{let result;if(mode==='signup')result=await client.auth.signUp({email,password,options:{data:{full_name:fullName}}});else result=await client.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(mode==='signup'&&!result.data.session)msg('Account created. Please check your email to confirm, then sign in.');else await showSession()}catch(err){msg(err.message||'Unable to sign in. Please try again.',true)}finally{$('submitBtn').disabled=false}};
-async function showSession(){if(!client)return;const {data:{user},error}=await client.auth.getUser();if(error||!user)return;$('authForm').classList.add('hidden');$('loginTab').classList.add('hidden');$('signupTab').classList.add('hidden');$('dashboard').classList.remove('hidden');const {data:profile}=await client.from('profiles').select('full_name,role').eq('id',user.id).maybeSingle();$('studentName').textContent=displayName(profile,user);location.href=profile?.role==='admin'?'/admin.html':'/student.html'}
+async function showSession(){
+  if(!client)return;
+  try{
+    const {data:{user},error:authError}=await client.auth.getUser();
+    if(authError||!user){msg('Please sign in to continue.',true);return;}
+    const {data:profile,error:profileError}=await client.from('profiles').select('full_name,role').eq('id',user.id).maybeSingle();
+    if(profileError||!profile||(profile.role!=='admin'&&profile.role!=='student')){
+      msg('Your account role could not be verified. Please contact the academy administrator.',true);
+      await client.auth.signOut();
+      return;
+    }
+    $('authForm').classList.add('hidden');
+    $('loginTab').classList.add('hidden');
+    $('signupTab').classList.add('hidden');
+    $('dashboard').classList.remove('hidden');
+    $('studentName').textContent=displayName(profile,user);
+    location.href=profile.role==='admin'?'/admin.html':'/student.html';
+  }catch(err){
+    msg('Unable to verify your account. Please try again.',true);
+    await client.auth.signOut();
+  }
+}
 $('logout').onclick=async()=>{await client?.auth.signOut();location.reload()};
 if(client){client.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){$('authForm').classList.add('hidden');$('loginTab').classList.add('hidden');$('signupTab').classList.add('hidden');$('resetPanel').classList.remove('hidden');resetMsg('Set a new password for your account.')}});client.auth.getSession().then(({data})=>{if(data.session&&!location.hash.includes('type=recovery'))showSession()})}else msg('Connect Supabase to enable student login and registration.',true);
 </script></body></html>
