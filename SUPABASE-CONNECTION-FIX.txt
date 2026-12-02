@@ -1,0 +1,17 @@
+SUPABASE CONNECTION CONFIGURATION UPDATE
+========================================
+
+Updated supabase-config.js to use the Supabase project URL and publishable key
+previously supplied by the site owner in this conversation.
+
+The browser config contains only the public publishable key. Do not add a
+service_role or secret key to any HTML or JavaScript file.
+
+Still requires live verification after deployment:
+- Supabase project is active and reachable
+- Auth email/password provider is enabled
+- Redirect/site URL settings include the deployed site URL
+- Required database tables, grants and RLS policies are correctly configured
+- Login, registration, password reset and quiz flows work end-to-end
+
+No live Supabase authentication test was possible during this package edit.
