@@ -1,0 +1,14 @@
+ACODE PREVIEW — QUICK START
+============================
+
+1. Extract the complete ZIP into one folder. Do not open index.html from inside the ZIP viewer.
+2. In Acode, open the extracted folder.
+3. Open index.html.
+4. Use Acode's Preview / browser preview option to view the website. The normal editor pane shows HTML source code, not the designed website.
+5. Keep the other HTML and JS files in the same extracted folder because navigation and Supabase configuration still use them.
+6. Internet is needed for Supabase authentication/data features and Google Fonts. The main Tailwind layout CSS is embedded in the styled HTML pages.
+
+If Preview still shows unstyled content:
+- Confirm you opened index.html in Preview, not the source editor.
+- Send a screenshot showing the Preview screen and the extracted folder/file list.
+- Do not upload this package to GitHub until the local preview has been checked.
